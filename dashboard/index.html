@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols, priced by their own peers</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="pulse" aria-hidden="true"></span><div><h1>TOKEN RADAR</h1><p>Pre-token protocols, priced by their own peers — not by a list of names.</p></div></div>
+  <div class="meta" id="meta"></div>
+</header>
+
+<section class="kpis" id="kpis" aria-label="Board summary"></section>
+
+<nav class="controls" aria-label="Board controls">
+  <input id="q" type="search" placeholder="Search protocol or chain…" aria-label="Search protocols">
+  <select id="cat" aria-label="Filter by category"><option value="">All categories</option></select>
+  <select id="chain" aria-label="Filter by chain"><option value="">All chains</option></select>
+  <select id="scope" aria-label="Filter by scope">
+    <option value="">Watchlist + early radar</option>
+    <option value="watch">Watchlist only (40)</option>
+    <option value="early">Early radar only</option>
+  </select>
+  <select id="sort" aria-label="Sort board">
+    <option value="value">Sort: implied value ↓</option>
+    <option value="ev">Sort: expected value ↓</option>
+    <option value="odds">Sort: launch odds ↓</option>
+    <option value="tvl">Sort: TVL ↓</option>
+    <option value="growth">Sort: 7-day growth ↓</option>
+    <option value="age">Sort: oldest first</option>
+  </select>
+  <button id="liveBtn" type="button">Live-token view</button>
+</nav>
+
+<main>
+  <section id="boardWrap">
+    <p class="count" id="count"></p>
+    <div class="tableWrap"><table id="board">
+      <thead><tr>
+        <th data-k="rank">#</th><th data-k="name">Protocol</th><th data-k="category">Category</th>
+        <th data-k="chains">Chains</th><th data-k="tvl" class="num">TVL</th><th data-k="growth" class="num">7d</th>
+        <th data-k="age" class="num">Age</th><th data-k="sector" class="num">Sector ×</th><th data-k="value" class="num">Implied value</th>
+        <th data-k="odds" class="num">Launch odds</th><th data-k="ev" class="num">Exp. value</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p class="hint">Click any row for its detail view: the full model breakdown, its priced peers, and its six-step farm plan. Click a column header to sort.</p>
+  </section>
+
+  <section id="detail" class="detail" hidden aria-label="Protocol detail"></section>
+
+  <section id="liveWrap" class="live" hidden aria-label="Live-token comparison">
+    <h2>Live-token comparison — the market's own values</h2>
+    <p>These protocols already record a token, so they are never ranked on the board. Their market caps are the market's verdict on the same TVL — the yardstick the comps multiple is measured against.</p>
+    <div class="tableWrap"><table>
+      <thead><tr><th>#</th><th>Protocol</th><th>Category</th><th>TVL</th><th>Market cap</th><th>MCap / TVL</th><th>7d</th></tr></thead>
+      <tbody id="liveRows"></tbody>
+    </table></div>
+  </section>
+
+  <section class="method" aria-label="Method">
+    <h2>How the value is worked out — every number re-derivable</h2>
+    <p><strong>Implied value = TVL × sector multiple × growth × seasoning × breadth.</strong></p>
+    <ol>
+      <li><strong>Sector multiple.</strong> For the protocol's category, the median market-cap / TVL ratio of its tokenised peers (protocols in the same category whose token already trades). Winsorised to [0.05, 1.50]. Categories with fewer than 3 priced peers use the global median. No name is ever special-cased.</li>
+      <li><strong>Growth.</strong> 7-day TVL change, winsorised to [−50%, +100%], moves value by half its size.</li>
+      <li><strong>Seasoning.</strong> 0.70 + 0.30 × min(age, 1095 days) / 1095. Older pre-token franchises are worth more per dollar of TVL; age unknown counts as 365 days.</li>
+      <li><strong>Breadth.</strong> 1 + 0.02 per extra chain, capped at 1.10.</li>
+    </ol>
+    <p id="calib"></p>
+    <p><strong>Launch odds</strong> are the share of protocols in the category that already record a token, shrunk toward the global rate — the odd one out in a mostly-tokenised category. <strong>Expected value = implied value × launch odds</strong> — the protocol-level expected value, not a per-farmer payout: a farmer's share depends on distribution size and eligibility, which the snapshot does not carry. Odds never change the rank: the board ranks by implied value alone.</p>
+    <p class="warn">“Records no token” is what the snapshot says — never “has no token”. A protocol on the watchlist may still have a token its DefiLlama record does not carry. Nothing here predicts whether or when a token is issued; the implied value is this entry's own claim, conditional on the protocol's record staying as it is.</p>
+    <h3>Sector multiples used</h3>
+    <div class="tableWrap"><table>
+      <thead><tr><th>Category</th><th>Priced peers</th><th>Median MCap / TVL</th></tr></thead>
+      <tbody id="sectorRows"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<footer><p id="foot"></p></footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
